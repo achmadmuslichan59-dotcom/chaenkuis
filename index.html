@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Barisan & Deret</title>
+    <style>
+        /* CSS untuk tampilan elegan, modern, dan responsif (Gaya Pink-Ungu) */
+        :root {
+            --primary-color: #6a0572; /* Ungu gelap */
+            --secondary-color: #f72585; /* Pink terang */
+            --text-color: #333333;
+            --background-color: #fce4ec; /* Pink sangat muda */
+            --card-bg: #ffffff;
+            --shadow-light: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif; /* Menggunakan font modern */
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: background-color 0.5s;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 750px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            transition: all 0.5s ease-in-out;
+        }
+
+        /* Header dan Judul */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            font-weight: 700;
+        }
+
+        /* Card Soal */
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Bayangan lembut */
+            border-left: 5px solid var(--secondary-color);
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            opacity: 0; 
+            transform: scale(0.98) translateY(10px);
+        }
+
+        .question-card.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .question-number {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        /* Opsi Jawaban */
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: block;
+            background-color: var(--background-color);
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+            border: 1px solid #ffafcc;
+            font-weight: 400;
+        }
+
+        .option-label:hover {
+            background-color: #f8c8d8;
+            border-color: var(--secondary-color);
+        }
+
+        .option-input[type="radio"] {
+            display: none; 
+        }
+
+        .option-input[type="radio"]:checked + .option-label {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(106, 5, 114, 0.3);
+            font-weight: 600;
+        }
+
+        /* Kontrol Navigasi (Tombol) */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #fce4ec;
+        }
+
+        .control-button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, opacity 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .control-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .control-button#prevBtn {
+            background-color: #9d4edd; /* Ungu sedang */
+            color: white;
+        }
+
+        .control-button#prevBtn:hover {
+            background-color: #8c40c7;
+        }
+
+        .control-button#nextBtn {
+            background-color: var(--secondary-color); /* Pink terang */
+            color: white;
+        }
+
+        .control-button#nextBtn:hover {
+            background-color: #e81d76;
+        }
+
+        .control-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Tampilan Hasil */
+        #results {
+            text-align: center;
+            padding: 50px;
+            border: 3px solid var(--primary-color);
+            border-radius: 15px;
+            background-color: #fff0f5;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.7s, transform 0.7s;
+        }
+
+        #results.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #results h2 {
+            color: var(--secondary-color);
+            font-size: 2.5em;
+        }
+
+        #finalScore {
+            font-size: 3em;
+            color: var(--primary-color);
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        #resultMessage {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+        }
+
+        /* Responsif */
+        @media (max-width: 650px) {
+            .quiz-container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .control-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>✨ Kuis Barisan dan Deret Matematika ✨</h1>
+
+        <div id="quiz">
+            </div>
+
+        <div class="controls">
+            <button id="prevBtn" class="control-button" disabled>« Sebelumnya</button>
+            <button id="nextBtn" class="control-button">Selanjutnya »</button>
+        </div>
+
+        <div id="results" style="display: none;">
+            <h2>Hasil Kuis Anda</h2>
+            <p id="resultMessage"></p>
+            <div id="finalScore"></div>
+            <p style="font-style: italic; color: #777;">Terus semangat belajar, Matematika itu menyenangkan! 🚀</p>
+        </div>
+    </div>
+
+    <script>
+        // Array berisi 10 soal pilihan ganda tentang Barisan dan Deret
+        const questions = [
+            {
+                question: "Suku ke-5 dari barisan aritmetika 3, 7, 11, ... adalah...",
+                options: {
+                    A: "15",
+                    B: "16",
+                    C: "19",
+                    D: "23",
+                },
+                answer: "C" // Un = a + (n-1)b -> U5 = 3 + (4)4 = 19
+            },
+            {
+                question: "Beda (selisih) dari barisan aritmetika jika diketahui $U_3 = 10$ dan $U_7 = 22$ adalah...",
+                options: {
+                    A: "2",
+                    B: "3",
+                    C: "4",
+                    D: "5",
+                },
+                answer: "B" // U7 - U3 = 4b -> 22 - 10 = 12 -> 4b = 12 -> b = 3
+            },
+            {
+                question: "Jumlah 10 suku pertama deret aritmetika $2 + 5 + 8 + ...$ adalah...",
+                options: {
+                    A: "135",
+                    B: "145",
+                    C: "155",
+                    D: "175",
+                },
+                answer: "C" // a=2, b=3. U10 = 2 + 9(3) = 29. S10 = 10/2 * (2 + 29) = 5 * 31 = 155
+            },
+            {
+                question: "Suku ke-4 dari barisan geometri $2, 6, 18, ...$ adalah...",
+                options: {
+                    A: "36",
+                    B: "54",
+                    C: "72",
+                    D: "108",
+                },
+                answer: "B" // Un = a * r^(n-1) -> U4 = 2 * 3^3 = 2 * 27 = 54
+            },
+            {
+                question: "Rasio dari barisan geometri jika $U_2 = 6$ dan $U_5 = 162$ adalah...",
+                options: {
+                    A: "2",
+                    B: "3",
+                    C: "4",
+                    D: "6",
+                },
+                answer: "B" // U5/U2 = r^3 -> 162/6 = 27 -> r^3 = 27 -> r = 3
+            },
+            {
+                question: "Jumlah tak hingga deret geometri $8 + 4 + 2 + 1 + ...$ adalah...",
+                options: {
+                    A: "12",
+                    B: "15",
+                    C: "16",
+                    D: "18",
+                },
+                answer: "C" // S∞ = a / (1-r) -> a=8, r=1/2. S∞ = 8 / (1 - 1/2) = 8 / (1/2) = 16
+            },
+            {
+                question: "Jika suku pertama barisan aritmetika adalah 5 dan suku ke-10 adalah 32, maka suku ke-15 adalah...",
+                options: {
+                    A: "45",
+                    B: "47",
+                    C: "50",
+                    D: "52",
+                },
+                answer: "B" // U10=a+9b -> 32=5+9b -> 9b=27 -> b=3. U15 = a+14b = 5 + 14(3) = 5 + 42 = 47
+            },
+            {
+                question: "Barisan bilangan berikut yang merupakan barisan geometri adalah...",
+                options: {
+                    A: "2, 4, 6, 8, ...",
+                    B: "3, 6, 12, 24, ...",
+                    C: "1, 4, 9, 16, ...",
+                    D: "10, 8, 6, 4, ...",
+                },
+                answer: "B" // Memiliki rasio tetap (r=2)
+            },
+            {
+                question: "Jika suatu barisan memiliki rumus suku ke-n $U_n = 2n + 3$, maka suku pertama dan beda barisan tersebut adalah...",
+                options: {
+                    A: "U1=5, beda=2",
+                    B: "U1=3, beda=2",
+                    C: "U1=5, beda=3",
+                    D: "U1=2, beda=3",
+                },
+                answer: "A" // U1 = 2(1)+3 = 5. U2 = 2(2)+3 = 7. beda = 7-5 = 2.
+            },
+            {
+                question: "Dalam deret geometri, jika suku pertama (a) adalah 3 dan rasio (r) adalah 2, maka jumlah 5 suku pertama $\\left(S_{5}\\right)$ adalah...",
+                options: {
+                    A: "45",
+                    B: "63",
+                    C: "93",
+                    D: "127",
+                },
+                answer: "C" // Sn = a(r^n - 1) / (r - 1) -> S5 = 3(2^5 - 1) / (2 - 1) = 3(32 - 1) / 1 = 3 * 31 = 93
+            }
+        ];
+
+        // Variabel Global untuk state kuis
+        let currentQuestionIndex = 0; // Indeks soal yang sedang ditampilkan (mulai dari 0)
+        // Array untuk menyimpan jawaban pengguna (misal: ['B', 'A', 'D', ...])
+        let userAnswers = new Array(questions.length).fill(null); 
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz');
+        const nextButton = document.getElementById('nextBtn');
+        const prevButton = document.getElementById('prevBtn');
+        const resultsContainer = document.getElementById('results');
+        const quizControls = document.querySelector('.controls');
+
+
+        /**
+         * @function renderQuestion
+         * Fungsi utama untuk menampilkan soal berdasarkan indeks saat ini.
+         * @param {number} index - Indeks soal yang akan ditampilkan.
+         */
+        function renderQuestion(index) {
+            // Ambil data soal
+            const q = questions[index];
+            
+            // Buat HTML untuk card soal
+            // Perhatikan penggunaan `$$` untuk menampung ekspresi LaTeX agar nanti bisa di-render (walaupun di sini kita tidak menggunakan MathJax, namun format ini baik untuk soal matematika)
+            const questionCardHTML = `
+                <div class="question-card active">
+                    <p class="question-number">Soal ${index + 1} dari ${questions.length}</p>
+                    <p class="question-text">${q.question}</p>
+                    <ul class="options-list">
+                        ${Object.keys(q.options).map(key => `
+                            <li class="option-item">
+                                <input type="radio" id="option-${index}-${key}" 
+                                       name="question-${index}" 
+                                       value="${key}" 
+                                       class="option-input"
+                                       ${userAnswers[index] === key ? 'checked' : ''} 
+                                >
+                                <label for="option-${index}-${key}" class="option-label">
+                                    <strong>${key}.</strong> ${q.options[key]}
+                                </label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+
+            // Transisi: sembunyikan card lama (jika ada) dan ganti konten
+            const oldCard = quizContainer.querySelector('.question-card');
+            if (oldCard) {
+                oldCard.classList.remove('active');
+                setTimeout(() => {
+                    quizContainer.innerHTML = questionCardHTML;
+                    // Tampilkan card baru dengan animasi
+                    setTimeout(() => {
+                        const newCard = quizContainer.querySelector('.question-card');
+                        if (newCard) newCard.classList.add('active');
+                    }, 50); 
+                }, 450); // Sesuaikan dengan durasi transisi CSS
+            } else {
+                // Untuk soal pertama
+                quizContainer.innerHTML = questionCardHTML;
+                setTimeout(() => {
+                    const newCard = quizContainer.querySelector('.question-card');
+                    if (newCard) newCard.classList.add('active');
+                }, 50);
+            }
+            
+            // Tambahkan event listener untuk menyimpan jawaban
+            addOptionEventListeners(index);
+
+            // Perbarui status tombol
+            updateControlButtons();
+        }
+
+        /**
+         * @function addOptionEventListeners
+         * Menambahkan event listener pada opsi jawaban radio button
+         * agar jawaban pengguna tersimpan secara real-time.
+         * @param {number} index - Indeks soal saat ini.
+         */
+        function addOptionEventListeners(index) {
+            document.querySelectorAll(`input[name="question-${index}"]`).forEach(input => {
+                input.addEventListener('change', (event) => {
+                    userAnswers[index] = event.target.value; // Simpan jawaban
+                    updateControlButtons(); 
+                });
+            });
+        }
+
+
+        /**
+         * @function updateControlButtons
+         * Mengatur status disabled tombol 'Sebelumnya' dan 'Selanjutnya'.
+         */
+        function updateControlButtons() {
+            // Tombol Sebelumnya
+            prevButton.disabled = currentQuestionIndex === 0;
+
+            // Tombol Selanjutnya (berubah menjadi 'Selesai' di soal terakhir)
+            if (currentQuestionIndex === questions.length - 1) {
+                nextButton.textContent = 'Selesai & Lihat Skor 🎉';
+            } else {
+                nextButton.textContent = 'Selanjutnya »';
+            }
+            
+            // Opsional: nonaktifkan "Selanjutnya" jika soal saat ini belum dijawab.
+            // Di sini kita biarkan aktif agar pengguna bisa melanjutkan meskipun belum menjawab.
+        }
+
+
+        /**
+         * @function showResults
+         * Menghitung dan menampilkan hasil akhir kuis.
+         */
+        function showResults() {
+            let score = 0;
+            // Hitung skor
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) {
+                    score++;
+                }
+            });
+
+            // Sembunyikan kuis dan kontrol, tampilkan hasil
+            // Beri sedikit delay untuk transisi visual
+            const oldCard = quizContainer.querySelector('.question-card');
+            if (oldCard) oldCard.classList.remove('active');
+            
+            setTimeout(() => {
+                quizContainer.style.display = 'none';
+                quizControls.style.display = 'none';
+                resultsContainer.style.display = 'block';
+
+                // Tampilkan hasil dengan animasi
+                setTimeout(() => {
+                    resultsContainer.classList.add('active');
+                }, 100);
+                
+                // Teks hasil
+                const total = questions.length;
+                document.getElementById('finalScore').textContent = `Skor Anda: ${score} dari ${total}`;
+                
+                let message = '';
+                if (score === total) {
+                    message = "Sempurna! Anda menguasai Barisan dan Deret. 🏆";
+                } else if (score >= total * 0.7) {
+                    message = "Hebat! Pemahaman Anda tentang Barisan dan Deret sangat baik. 👍";
+                } else if (score >= total * 0.4) {
+                    message = "Cukup bagus. Tingkatkan latihan Anda pada beberapa konsep dasar. ✍️";
+                } else {
+                    message = "Anda perlu mengulas kembali materi Barisan dan Deret. Jangan menyerah! 💪";
+                }
+                document.getElementById('resultMessage').textContent = message;
+            }, 500);
+        }
+
+        // --- Event Listeners untuk Navigasi ---
+
+        nextButton.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                // Pindah ke soal berikutnya
+                currentQuestionIndex++;
+                renderQuestion(currentQuestionIndex);
+            } else if (currentQuestionIndex === questions.length - 1) {
+                // Soal terakhir, tampilkan hasil
+                showResults();
+            }
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                // Pindah ke soal sebelumnya
+                currentQuestionIndex--;
+                renderQuestion(currentQuestionIndex);
+            }
+        });
+
+        // Inisialisasi Kuis (Tampilkan soal pertama saat dokumen selesai dimuat)
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestion(currentQuestionIndex);
+        });
+
+    </script>
+
+</body>
+</html>
